@@ -1,0 +1,20 @@
+{% extends 'Base/base.html' %}
+{% block title %}Checkout | BookNest{% endblock %}
+{% block content %}
+<section class="container-page py-8 sm:py-10">
+  <div class="mb-7"><p class="text-sm font-semibold uppercase tracking-wider text-brand-600">Almost yours</p><h1 class="mt-1 font-serif text-3xl font-bold text-brand-900">Checkout</h1><p class="mt-2 text-sm text-slate-600">Add your delivery details and review your order.</p></div>
+  <div class="grid gap-6 lg:grid-cols-5">
+    <form method="post" class="card space-y-5 p-5 sm:p-7 lg:col-span-3">{% csrf_token %}
+      <h2 class="font-serif text-xl font-bold text-brand-900">Delivery information</h2>
+      {% if form.non_field_errors %}<div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ form.non_field_errors }}</div>{% endif %}
+      <div class="grid gap-4 sm:grid-cols-2">
+        {% for field in form %}{% if field.name != 'save_address' %}<div class="{% if field.name == 'address' or field.name == 'order_note' %}sm:col-span-2{% endif %}"><label class="mb-1.5 block text-sm font-semibold text-slate-700" for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.errors %}<p class="mt-1 text-xs text-red-600">{{ field.errors|striptags }}</p>{% endif %}</div>{% endif %}{% endfor %}
+      </div>
+      <label class="flex items-center gap-2 text-sm text-slate-600">{{ form.save_address }} {{ form.save_address.label }}</label>
+      <button class="btn-action w-full py-3 text-base" type="submit">Place Order &amp; Continue</button>
+      <a href="{% url 'cart:cart_detail' %}" class="block text-center text-sm font-semibold text-brand-700">Back to cart</a>
+    </form>
+    <aside class="card h-fit p-5 sm:p-6 lg:col-span-2"><h2 class="font-serif text-xl font-bold text-brand-900">Order summary</h2><div class="mt-4 divide-y divide-slate-100">{% for line in cart_lines %}<div class="flex justify-between gap-3 py-3 text-sm"><div><p class="font-semibold text-slate-800">{{ line.item.book.title }}</p><p class="text-slate-500">Qty: {{ line.item.quantity }} × ৳{{ line.item.book.price|floatformat:2 }}</p></div><p class="font-semibold">৳{{ line.line_total|floatformat:2 }}</p></div>{% endfor %}</div><div class="mt-4 space-y-2 border-t pt-4 text-sm"><div class="flex justify-between"><span>Subtotal</span><b>৳{{ subtotal|floatformat:2 }}</b></div><div class="flex justify-between"><span>Delivery</span><span>Calculated after address</span></div><p class="text-xs text-slate-500">Delivery is free for orders of ৳1,500 or more; otherwise Dhaka ৳60 and outside Dhaka ৳120.</p></div></aside>
+  </div>
+</section>
+{% endblock %}
