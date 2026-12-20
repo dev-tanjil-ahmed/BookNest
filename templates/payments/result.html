@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Result</title>
+</head>
+<body>
+    <h2>Payment Information</h2>
+
+    <p>Payment ID: {{ payment.id }}</p>
+    <p>Order ID: {{ payment.order.id }}</p>
+    <p>Customer: {{ payment.order.full_name }}</p>
+    <p>Amount: ৳{{ payment.amount }}</p>
+    <p>Payment Method: {{ payment.get_method_display }}</p>
+    <p>Transaction ID: {{ payment.transaction_id }}</p>
+    <p>ShurjoPay Order ID: {{ payment.sp_order_id|default:"Not available" }}</p>
+    <p>Bank Transaction ID: {{ payment.bank_transaction_id|default:"Not available" }}</p>
+
+    <h3>Payment Status: {{ payment.get_status_display }}</h3>
+
+    {% if payment.status == "paid" %}
+        <p>Payment successful. Thank you!</p>
+    {% elif payment.status == "pending" %}
+        <p>Your payment is pending or awaiting verification.</p>
+    {% elif payment.status == "failed" %}
+        <p>Payment failed.</p>
+    {% elif payment.status == "cancelled" %}
+        <p>Payment was cancelled.</p>
+    {% endif %}
+
+    <a href="/">Go to Home</a>
+</body>
+</html>
