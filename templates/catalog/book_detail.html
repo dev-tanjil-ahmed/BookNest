@@ -1,0 +1,55 @@
+
+{% extends "Base/base.html" %}
+
+{% block title %}{{ book.title }} | BookNest{% endblock %}
+
+{% block content %}
+<section class="container-page py-12">
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+
+        <div class="bg-white rounded-xl shadow p-6 flex items-center justify-center">
+            {% if book.cover_image %}
+                <img src="{{ book.cover_image.url }}"
+                     alt="{{ book.title }}"
+                     class="max-h-96 object-contain">
+            {% else %}
+                <span class="text-8xl">📚</span>
+            {% endif %}
+        </div>
+
+        <div>
+            <p class="text-brand-600 font-semibold">
+                {{ book.category.name }}
+            </p>
+
+            <h1 class="text-3xl font-bold mt-3">
+                {{ book.title }}
+            </h1>
+
+            <p class="text-slate-500 mt-3">
+                Author: {{ book.author.name }}
+            </p>
+
+            <p class="text-2xl font-bold text-brand-700 mt-6">
+                ৳ {{ book.price }}
+            </p>
+
+            <p class="mt-6 text-slate-600">
+                {{ book.description|default:"No description available." }}
+            </p>
+
+            <p class="mt-5">
+                Stock: {{ book.stock }}
+            </p>
+
+            <a href="{% url 'book_list' %}"
+               class="btn-primary mt-6">
+                Back to Books
+            </a>
+        </div>
+
+    </div>
+
+</section>
+{% endblock %}

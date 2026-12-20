@@ -1,0 +1,25 @@
+*catalog-urls.py
+--------------------------
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    path('', views.home, name='home'),
+]
+
+
+*catalog-views.py
+-------------------------------
+from django.shortcuts import render
+
+def home(request):
+    return render(request, 'catalog/home.html')
+
+
+*booknest-urls.py
+---------------------------------
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('payments/', include('payments.urls')),
+    path('', include('catalog.urls')),
+]
