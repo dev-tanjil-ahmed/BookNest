@@ -1,0 +1,32 @@
+{% extends 'Base/base.html' %}
+{% block content %}
+<div class="max-w-lg mx-auto p-6 text-center">
+
+  {% if payment.status == "paid" %}
+    <h1 class="text-2xl font-bold text-green-600 mb-2">পেমেন্ট সফল হয়েছে ✔</h1>
+    <p>Order #{{ payment.order.id }} নিশ্চিত হয়েছে।</p>
+    <p class="mt-2">Transaction ID: <b>{{ payment.transaction_id }}</b></p>
+    <p>Amount: <b>৳ {{ payment.amount }}</b></p>
+
+  {% elif payment.status == "pending" and payment.method == "cod" %}
+    <h1 class="text-2xl font-bold text-green-600 mb-2">Order নেওয়া হয়েছে ✔</h1>
+    <p>Cash on Delivery: ডেলিভারির সময় ৳ {{ payment.amount }} দিতে হবে।</p>
+
+  {% elif payment.status == "pending" %}
+    <h1 class="text-2xl font-bold text-yellow-600 mb-2">পেমেন্ট যাচাই হচ্ছে...</h1>
+    <p>যাচাই করা যায়নি। নিচের বাটনে আবার চেষ্টা করো।</p>
+    <a href="{% url 'payments:callback' %}?order_id={{ payment.sp_order_id }}" class="inline-block mt-4 bg-blue-600 text-white px-4 py-2 rounded">আবার যাচাই করো</a>
+
+  {% elif payment.status == "cancelled" %}
+    <h1 class="text-2xl font-bold text-gray-700 mb-2">পেমেন্ট বাতিল করা হয়েছে</h1>
+    <p>তোমার Order এখনো Pending আছে। চাইলে আবার চেষ্টা করতে পারো।</p>
+    <a href="{% url 'payments:choose' payment.order.id %}" class="inline-block mt-4 bg-blue-600 text-white px-4 py-2 rounded">আবার চেষ্টা করো</a>
+
+  {% else %}
+    <h1 class="text-2xl font-bold text-red-600 mb-2">পেমেন্ট ব্যর্থ হয়েছে ✘</h1>
+    <p>পেমেন্ট সম্পূর্ণ হয়নি বা যাচাই করা যায়নি। আবার চেষ্টা করো।</p>
+    <a href="{% url 'payments:choose' payment.order.id %}" class="inline-block mt-4 bg-blue-600 text-white px-4 py-2 rounded">আবার চেষ্টা করো</a>
+  {% endif %}
+
+</div>
+{% endblock %}
