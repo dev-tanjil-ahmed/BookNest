@@ -1,25 +1,60 @@
-{% extends 'Base/base.html' %}
-{% block content %}
-<div class="max-w-lg mx-auto p-6">
-  <h1 class="text-2xl font-bold mb-4">Payment Method বেছে নাও</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Payment Method</title>
+</head>
+<body>
+    <h2>Choose Payment Method</h2>
 
-  <div class="border rounded p-4 mb-6">
-    <p>Order নম্বর: <b>#{{ order.id }}</b></p>
-    <p>মোট টাকা: <b>৳ {{ amount }}</b></p>
-  </div>
+    <h3>Order Information</h3>
+    <p>Order ID: {{ order.id }}</p>
+    <p>Name: {{ order.full_name }}</p>
+    <p>Email: {{ order.email }}</p>
+    <p>Phone: {{ order.phone }}</p>
+    <p>Total Amount: ৳{{ order.total_amount }}</p>
 
-  <form method="post" action="{% url 'payments:online' order.id %}" class="mb-3">
-    {% csrf_token %}
-    <button type="submit" class="w-full bg-blue-600 text-white py-3 rounded">
-      অনলাইনে পেমেন্ট করো (ShurjoPay)
-    </button>
-  </form>
+    <hr>
 
-  <form method="post" action="{% url 'payments:cod' order.id %}">
-    {% csrf_token %}
-    <button type="submit" class="w-full bg-gray-800 text-white py-3 rounded">
-      Cash on Delivery
-    </button>
-  </form>
-</div>
-{% endblock %}
+    <form method="POST">
+        {% csrf_token %}
+
+        <h3>Select Payment Method</h3>
+
+        <label>
+            <input
+                type="radio"
+                name="method"
+                value="cod"
+                required
+            >
+            Cash on Delivery
+        </label>
+
+        <br><br>
+
+        <label>
+            <input
+                type="radio"
+                name="method"
+                value="shurjopay"
+                required
+            >
+            ShurjoPay
+        </label>
+
+        <br><br>
+
+        <button type="submit">
+            Continue Payment
+        </button>
+    </form>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>

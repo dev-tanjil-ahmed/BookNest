@@ -24,10 +24,7 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('payments/', include('payments.urls')),
     path('', include('catalog.urls')),
-    path(
-        '',
-        RedirectView.as_view(pattern_name='login', permanent=False),
-    ),
+    path('',RedirectView.as_view(pattern_name='login', permanent=False),),
     path('', include('payments.urls')),
     path('accounts/', include('accounts.urls')),
     path('cart/', include('cart.urls', namespace='cart')),
