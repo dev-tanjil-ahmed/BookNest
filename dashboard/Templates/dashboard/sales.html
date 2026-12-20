@@ -1,0 +1,62 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Sales{% endblock %}
+{% block page_heading %}Sales Report{% endblock %}
+
+{% block content %}
+
+<div class="stats-container">
+
+    <div class="stat-card">
+        <h3>Total Revenue</h3>
+        <h1>৳{{ total_sales|default:0 }}</h1>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Orders</h3>
+        <h1>{{ total_orders|default:0 }}</h1>
+    </div>
+
+    <div class="stat-card">
+        <h3>Average Order</h3>
+        <h1>৳{{ average_order|default:0 }}</h1>
+    </div>
+
+</div>
+
+<div class="content-card">
+
+    <h3>Sales Details</h3>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Date</th>
+                    <th>Amount</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td>#{{ order.id }}</td>
+                    <td>{{ order.user.username }}</td>
+                    <td>{{ order.created_at|date:"d M Y" }}</td>
+                    <td>৳{{ order.total_amount }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No sales records found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

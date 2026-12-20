@@ -1,0 +1,40 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Online Bookstore{% endblock %}</title>
+
+   <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>📚 BookStore</h2>
+
+        <nav>
+            <a href="{% url 'index' %}">Dashboard</a>
+            <a href="{% url 'books' %}">Books</a>
+            <a href="{% url 'users' %}">Users</a>
+            <a href="{% url 'orders' %}">Orders</a>
+            <a href="{% url 'sales' %}">Sales</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <h2>{% block page_heading %}Dashboard{% endblock %}</h2>
+            <span>Admin Panel</span>
+        </header>
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</body>
+</html>
