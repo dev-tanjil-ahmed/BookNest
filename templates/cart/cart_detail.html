@@ -1,0 +1,165 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}Shopping Cart | BookNest{% endblock %}
+
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="border-b border-slate-200/70 bg-cream-50">
+  <div class="container-page py-3 text-xs text-slate-500">
+    <ol class="flex items-center gap-2">
+      <li><a href="/" class="hover:text-brand-700 transition-colors">Home</a></li>
+      <li aria-hidden="true">/</li>
+      <li class="font-medium text-brand-800" aria-current="page">Shopping Cart</li>
+    </ol>
+  </div>
+</nav>
+{% endblock %}
+
+{% block content %}
+<section class="container-page py-8 sm:py-10">
+  <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <div>
+      <h1 class="font-serif text-2xl font-bold text-brand-900 sm:text-3xl">Your Shopping Cart</h1>
+      <p class="mt-1 text-sm text-slate-600">Review your selected books before proceeding to checkout.</p>
+    </div>
+    {% if items %}
+    <span class="badge bg-brand-100 text-brand-800 self-start sm:self-auto">
+      {{ cart.total_items }} item{{ cart.total_items|pluralize }} in cart
+    </span>
+    {% endif %}
+  </div>
+
+  {% if items %}
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+    <!-- Cart Items Table -->
+    <div class="card overflow-hidden lg:col-span-8">
+      <div class="overflow-x-auto">
+        <table class="w-full border-collapse text-left">
+          <thead>
+            <tr class="border-b border-slate-200/80 bg-cream-50 text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <th class="px-5 py-3.5">Book</th>
+              <th class="px-4 py-3.5">Unit Price</th>
+              <th class="px-4 py-3.5 text-center">Quantity</th>
+              <th class="px-4 py-3.5 text-right">Subtotal</th>
+              <th class="px-4 py-3.5 text-center">Remove</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200/70 text-sm text-slate-700">
+            {% for item in items %}
+            <tr class="transition-colors hover:bg-cream-50/70">
+              <!-- Book Info -->
+              <td class="px-5 py-4">
+                <p class="font-semibold text-slate-900">{{ item.book.title }}</p>
+                <p class="mt-0.5 text-xs text-slate-500">
+                  In Stock: <span class="font-medium text-brand-700">{{ item.book.stock }}</span>
+                </p>
+              </td>
+
+              <!-- Unit Price -->
+              <td class="px-4 py-4 font-medium text-slate-700">
+                ৳{{ item.book.price }}
+              </td>
+
+              <!-- Quantity Controls -->
+              <td class="px-4 py-4">
+                <div class="flex items-center justify-center gap-1.5">
+                  <form action="{% url 'cart:update_cart_item' item.id %}" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="decrease">
+                    <button type="submit" aria-label="Decrease quantity"
+                      class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white font-bold text-slate-700 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-brand-800">
+                      &minus;
+                    </button>
+                  </form>
+
+                  <span class="inline-flex h-8 min-w-[2.25rem] items-center justify-center rounded-lg border border-slate-200 bg-cream-50 px-2 font-semibold text-slate-900">
+                    {{ item.quantity }}
+                  </span>
+
+                  <form action="{% url 'cart:update_cart_item' item.id %}" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="increase">
+                    <button type="submit" aria-label="Increase quantity"
+                      {% if item.quantity >= item.book.stock %}disabled{% endif %}
+                      class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-300 bg-white font-bold text-slate-700 transition-colors hover:border-brand-600 hover:bg-brand-50 hover:text-brand-800 disabled:cursor-not-allowed disabled:opacity-40">
+                      +
+                    </button>
+                  </form>
+                </div>
+              </td>
+
+              <!-- Subtotal -->
+              <td class="px-4 py-4 text-right font-semibold text-brand-900">
+                ৳{{ item.subtotal }}
+              </td>
+
+              <!-- Remove Action -->
+              <td class="px-4 py-4 text-center">
+                <form action="{% url 'cart:remove_from_cart' item.id %}" method="POST">
+                  {% csrf_token %}
+                  <button type="submit"
+                    class="rounded-md px-2.5 py-1 text-xs font-semibold text-red-600 transition-colors hover:bg-red-50 hover:text-red-700">
+                    Remove
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="border-t border-slate-200/70 bg-cream-50 px-5 py-3.5">
+        <a href="/" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-900">
+          &larr; Continue Shopping
+        </a>
+      </div>
+    </div>
+
+    <!-- Order Summary Card -->
+    <aside class="card p-6 lg:col-span-4">
+      <h2 class="font-serif text-lg font-bold text-brand-900">Order Summary</h2>
+
+      <dl class="mt-4 space-y-3 border-b border-slate-200/80 pb-4 text-sm">
+        <div class="flex items-center justify-between text-slate-600">
+          <dt>Total Items</dt>
+          <dd class="font-semibold text-slate-900">{{ cart.total_items }}</dd>
+        </div>
+        <div class="flex items-center justify-between text-slate-600">
+          <dt>Subtotal</dt>
+          <dd class="font-semibold text-slate-900">৳{{ cart.total_price }}</dd>
+        </div>
+      </dl>
+
+      <div class="mt-4 flex items-center justify-between">
+        <span class="text-base font-bold text-slate-900">Total</span>
+        <span class="text-xl font-bold text-brand-800">৳{{ cart.total_price }}</span>
+      </div>
+
+      <!-- Member 5 (Checkout) URL যুক্ত হলে নিচের href আপডেট করবেন -->
+      <a href="#" class="btn-action mt-6 w-full py-3 text-base shadow-sm">
+        Proceed to Checkout
+      </a>
+
+      <p class="mt-3 text-center text-xs text-slate-500">
+        Supports bKash, Nagad, SSLCommerz &amp; Cash on Delivery
+      </p>
+    </aside>
+  </div>
+
+  {% else %}
+  <!-- Empty Cart State -->
+  <div class="card mx-auto max-w-lg px-6 py-12 text-center">
+    <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+      <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+    </div>
+    <h2 class="font-serif text-xl font-bold text-brand-900">Your cart is empty</h2>
+    <p class="mt-2 text-sm text-slate-600">Looks like you haven't added any books to your cart yet.</p>
+    <a href="/" class="btn-primary mt-6">
+      Browse Books
+    </a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}Edit Profile | BookNest{% endblock %}
+
+{% block content %}
+<section class="container-page py-10 sm:py-14" aria-labelledby="profile-edit-title">
+  <div class="mx-auto max-w-3xl">
+    <div class="mb-7 text-center">
+      <p class="text-sm font-semibold uppercase tracking-[0.18em] text-brand-700">Your BookNest account</p>
+      <h1 id="profile-edit-title" class="mt-2 font-serif text-3xl font-semibold text-brand-950 sm:text-4xl">Edit profile</h1>
+      <p class="mt-3 text-sm leading-6 text-slate-600 sm:text-base">Update your personal details and profile photo.</p>
+    </div>
+
+    <div class="overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-card sm:rounded-3xl">
+      <div class="bg-brand-800 px-6 py-7 text-center text-white sm:px-10">
+        <div class="mx-auto flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-4 border-gold-300/70 bg-gold-400 text-2xl font-bold text-brand-950 shadow-lg">
+          <img id="profile-avatar-preview" {% if profile.avatar %}src="{{ profile.avatar.url }}"{% endif %} alt="Profile photo preview" class="h-full w-full object-cover {% if not profile.avatar %}hidden{% endif %}">
+          <span id="profile-avatar-initial" class="{% if profile.avatar %}hidden{% endif %}" aria-hidden="true">{{ request.user.get_full_name|default:request.user.username|slice:":1"|upper }}</span>
+        </div>
+        <p class="mt-3 font-semibold">{{ request.user.get_full_name|default:request.user.username }}</p>
+        <p class="text-sm text-brand-100">@{{ request.user.username }}</p>
+      </div>
+
+      <div class="px-5 py-7 sm:px-10 sm:py-9">
+        <form id="profile-edit-form" method="post" enctype="multipart/form-data" class="space-y-6">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+              {{ form.non_field_errors }}
+            </div>
+          {% endif %}
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            {% for field in form %}
+              {% if field.name == "first_name" or field.name == "last_name" or field.name == "email" or field.name == "phone" or field.name == "address" %}
+                <div class="{% if field.name == 'address' %}sm:col-span-2{% endif %}">
+                  <label for="{{ field.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">{{ field.label }}</label>
+                  {{ field }}
+                  {% for error in field.errors %}<p class="mt-1 text-sm text-red-700" role="alert">{{ error }}</p>{% endfor %}
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <div class="rounded-xl border border-cream-200 bg-cream-50 p-4 sm:p-5">
+            <label for="{{ form.avatar.id_for_label }}" class="block text-sm font-semibold text-brand-900">Profile photo</label>
+            <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+              {{ form.avatar }}
+              <p class="text-xs leading-5 text-slate-500">JPG, JPEG, PNG, or WEBP; up to 5 MB.</p>
+            </div>
+            {% for error in form.avatar.errors %}<p class="mt-2 text-sm text-red-700" role="alert">{{ error }}</p>{% endfor %}
+            {% if profile.avatar %}
+              <p class="mt-2 text-xs text-slate-500">A photo is currently saved to your profile.</p>
+            {% endif %}
+            <label for="{{ form.remove_avatar.id_for_label }}" class="mt-4 inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-red-700">
+              {{ form.remove_avatar }}
+              Remove photo
+            </label>
+            {% for error in form.remove_avatar.errors %}<p class="mt-1 text-sm text-red-700" role="alert">{{ error }}</p>{% endfor %}
+          </div>
+        </form>
+
+        <div class="mt-6 flex flex-col-reverse gap-3 border-t border-cream-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
+          <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <a href="{% url 'password_change' %}" class="text-sm font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 hover:text-brand-900">Change password</a>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button type="submit" class="text-sm font-semibold text-slate-600 underline decoration-slate-300 underline-offset-4 hover:text-red-700">Logout</button>
+            </form>
+          </div>
+          <div class="flex flex-col gap-3 sm:flex-row-reverse">
+            <button type="submit" form="profile-edit-form" class="inline-flex w-full items-center justify-center rounded-lg bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400 sm:w-auto">
+              Save profile
+            </button>
+            <a href="{% url 'profile' %}" class="inline-flex w-full items-center justify-center rounded-lg border border-brand-200 px-6 py-3 text-sm font-semibold text-brand-800 transition-colors hover:bg-brand-50 sm:w-auto">Cancel</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const avatarInput = document.getElementById('id_avatar');
+    const removeAvatar = document.getElementById('id_remove_avatar');
+    const preview = document.getElementById('profile-avatar-preview');
+    const fallback = document.getElementById('profile-avatar-initial');
+    const savedImage = preview && preview.getAttribute('src');
+    let previewUrl = null;
+
+    if (!avatarInput || !removeAvatar || !preview || !fallback) return;
+
+    avatarInput.addEventListener('change', function () {
+      const file = avatarInput.files && avatarInput.files[0];
+      if (!file) return;
+
+      removeAvatar.checked = false;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrl = URL.createObjectURL(file);
+      preview.src = previewUrl;
+      preview.classList.remove('hidden');
+      fallback.classList.add('hidden');
+    });
+
+    removeAvatar.addEventListener('change', function () {
+      if (removeAvatar.checked) {
+        avatarInput.value = '';
+        preview.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      } else if (savedImage) {
+        preview.src = savedImage;
+        preview.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      }
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}Create Account | BookNest{% endblock %}
+
+{% block extra_head %}
+<style>
+  .auth-form input:not([type="hidden"]) {
+    display: block;
+    width: 100%;
+    min-height: 2.875rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.625rem;
+    background: #fff;
+    padding: 0.7rem 0.875rem;
+    color: #1e293b;
+    font: inherit;
+    font-size: 0.9375rem;
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .auth-form input:not([type="hidden"]):focus {
+    border-color: #0f6a4b;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(15, 106, 75, 0.16);
+  }
+  .auth-form .auth-errors {
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: #b42318;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .auth-form .auth-help,
+  .auth-form .auth-help ul {
+    margin: 0.4rem 0 0;
+    color: #64748b;
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .auth-form .auth-help ul {
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="container-page flex items-center justify-center py-10 sm:py-14" aria-labelledby="register-title">
+  <div class="w-full max-w-lg overflow-hidden rounded-2xl border border-brand-100 bg-white shadow-card">
+    <div class="h-1.5 bg-gold-400"></div>
+    <div class="px-5 py-7 sm:px-9 sm:py-9">
+      <div class="mb-7 text-center">
+        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">Join our reading community</p>
+        <h1 id="register-title" class="mt-2 font-serif text-3xl font-semibold text-brand-900">Create your account</h1>
+        <p class="mt-2 text-sm text-slate-600">Discover your next favorite book with BookNest.</p>
+      </div>
+
+      <form method="post" class="auth-form space-y-4">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
+            {{ form.non_field_errors }}
+          </div>
+        {% endif %}
+
+        <div>
+          <label for="{{ form.username.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">Username</label>
+          {{ form.username }}
+          {% if form.username.errors %}<ul class="auth-errors" role="alert">{% for error in form.username.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.first_name.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">First Name</label>
+          {{ form.first_name }}
+          {% if form.first_name.errors %}<ul class="auth-errors" role="alert">{% for error in form.first_name.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.last_name.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">Last Name</label>
+          {{ form.last_name }}
+          {% if form.last_name.errors %}<ul class="auth-errors" role="alert">{% for error in form.last_name.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.email.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">Email</label>
+          {{ form.email }}
+          {% if form.email.errors %}<ul class="auth-errors" role="alert">{% for error in form.email.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.phone.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">Phone</label>
+          {{ form.phone }}
+          {% if form.phone.errors %}<ul class="auth-errors" role="alert">{% for error in form.phone.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.password1.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
+          {{ form.password1 }}
+          {% if form.password1.help_text %}<div class="auth-help">{{ form.password1.help_text }}</div>{% endif %}
+          {% if form.password1.errors %}<ul class="auth-errors" role="alert">{% for error in form.password1.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+
+        <div>
+          <label for="{{ form.password2.id_for_label }}" class="mb-1.5 block text-sm font-medium text-slate-700">Password Confirmation</label>
+          {{ form.password2 }}
+          {% if form.password2.help_text %}<div class="auth-help">{{ form.password2.help_text }}</div>{% endif %}
+          {% if form.password2.errors %}<ul class="auth-errors" role="alert">{% for error in form.password2.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+        </div>
+
+        <button type="submit" class="mt-2 inline-flex w-full items-center justify-center rounded-lg bg-brand-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition duration-200 hover:-translate-y-0.5 hover:bg-brand-800 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-400">
+          Register
+        </button>
+      </form>
+
+      <p class="mt-6 text-center text-sm text-slate-600">
+        Already have an account?
+        <a href="{% url 'login' %}" class="font-semibold text-brand-700 underline decoration-brand-300 underline-offset-4 transition hover:text-brand-900 hover:decoration-gold-500">Login</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
