@@ -17,11 +17,17 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import path,include
+from django.urls import include, path
+from django.views.generic.base import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('',include('payments.urls')),
+    path(
+        '',
+        RedirectView.as_view(pattern_name='login', permanent=False),
+    ),
+    path('', include('payments.urls')),
+    path('accounts/', include('accounts.urls')),
     path('cart/', include('cart.urls', namespace='cart')),
 ]
 if settings.DEBUG:

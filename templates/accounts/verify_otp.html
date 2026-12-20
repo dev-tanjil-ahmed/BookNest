@@ -1,0 +1,128 @@
+{% extends 'Base/base.html' %}
+
+{% block title %}{% if registration_flow %}Verify Your Account{% else %}Verify Your Email{% endif %} | BookNest{% endblock %}
+
+{% block content %}
+<section class="container-page flex min-h-[65vh] items-center justify-center py-10 sm:py-14" aria-labelledby="verify-email-title">
+  <div class="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+    <div class="px-5 py-8 sm:px-9 sm:py-10">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600" aria-hidden="true">
+        <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3.75" y="5.75" width="16.5" height="12.5" rx="2" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="m4.5 7 7.5 5.25L19.5 7M8 16h1m3 0h1m3 0h1" />
+        </svg>
+      </div>
+      <div class="mt-5 text-center">
+        <p class="text-xs font-semibold uppercase tracking-[0.16em] text-blue-600">BookNest account security</p>
+        <h1 id="verify-email-title" class="mt-2 font-serif text-3xl font-semibold text-slate-900">{% if registration_flow %}Verify Your Account{% else %}Verify Your Email{% endif %}</h1>
+        <p class="mt-3 text-sm leading-6 text-slate-600">{% if registration_flow %}We've sent a 6-digit verification code to your email to finish creating your account.{% else %}We've sent a 6-digit verification code to your email.{% endif %}</p>
+        <p class="mt-2 text-xs leading-5 text-slate-500">{% if registration_flow %}Codes expire in 5 minutes. You must verify your email before logging in.{% else %}If an account exists for that address, a code has been sent. Codes expire in 5 minutes.{% endif %}</p>
+      </div>
+
+      {% if otp_active %}
+        <form method="post" class="mt-7">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{{ form.non_field_errors }}</div>
+          {% endif %}
+          <div class="flex justify-center gap-1 sm:gap-3" aria-label="Six-digit verification code">
+            {% for field in otp_fields %}
+              {{ field }}
+            {% endfor %}
+          </div>
+          {% if form.errors and not form.non_field_errors %}
+            <p class="mt-3 text-center text-sm text-red-700" role="alert">Enter a valid six-digit code.</p>
+          {% endif %}
+          <button type="submit" class="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+            Verify OTP
+          </button>
+        </form>
+
+        <div class="mt-6 text-center text-sm">
+          <span class="text-slate-600">Didn't receive the code?</span>
+          <form method="post" action="{% if registration_flow %}{% url 'resend_registration_otp' %}{% else %}{% url 'resend_otp' %}{% endif %}" class="mt-1 inline">
+            {% csrf_token %}
+            <button id="resend-otp" type="submit" class="font-semibold text-blue-600 underline decoration-blue-200 underline-offset-4 hover:text-blue-700 disabled:cursor-not-allowed disabled:text-slate-400" {% if resend_seconds %}disabled{% endif %}>
+              Resend OTP
+            </button>
+            <span id="resend-countdown" class="text-slate-500" data-seconds="{{ resend_seconds }}">{% if resend_seconds %}in <span id="countdown-value">{{ resend_seconds }}</span>s{% endif %}</span>
+          </form>
+        </div>
+      {% else %}
+        <div class="mt-6 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">
+          {% if form.non_field_errors %}
+            {{ form.non_field_errors }}
+          {% else %}
+            This verification session is no longer active. Request a new code to continue.
+          {% endif %}
+        </div>
+        {% if registration_pending %}
+          <form method="post" action="{% url 'resend_registration_otp' %}" class="mt-5">
+            {% csrf_token %}
+            <button id="resend-otp" type="submit" class="inline-flex w-full justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700" {% if resend_seconds %}disabled{% endif %}>Send a new verification code</button>
+            <span id="resend-countdown" class="text-slate-500" data-seconds="{{ resend_seconds }}">{% if resend_seconds %}Try again in <span id="countdown-value">{{ resend_seconds }}</span>s{% endif %}</span>
+          </form>
+        {% else %}
+          <a href="{% url 'password_reset' %}" class="mt-5 inline-flex w-full justify-center rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white hover:bg-blue-700">Request a new code</a>
+        {% endif %}
+      {% endif %}
+
+      <p class="mt-6 text-center text-sm">
+        <a href="{% url 'login' %}" class="font-semibold text-blue-600 hover:text-blue-700">Back to Login</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    const digits = Array.from(document.querySelectorAll('.otp-digit'));
+    digits.forEach(function (input, index) {
+      input.addEventListener('input', function () {
+        input.value = input.value.replace(/\D/g, '').slice(-1);
+        if (input.value && digits[index + 1]) digits[index + 1].focus();
+      });
+
+      input.addEventListener('keydown', function (event) {
+        if (event.key === 'Backspace' && !input.value && digits[index - 1]) {
+          digits[index - 1].focus();
+        }
+        if (event.key === 'ArrowLeft' && digits[index - 1]) digits[index - 1].focus();
+        if (event.key === 'ArrowRight' && digits[index + 1]) digits[index + 1].focus();
+      });
+
+      input.addEventListener('paste', function (event) {
+        const pasted = (event.clipboardData || window.clipboardData)
+          .getData('text')
+          .replace(/\D/g, '')
+          .slice(0, 6);
+        if (!pasted) return;
+        event.preventDefault();
+        pasted.split('').forEach(function (digit, digitIndex) {
+          if (digits[digitIndex]) digits[digitIndex].value = digit;
+        });
+        digits[Math.min(pasted.length, 5)].focus();
+      });
+    });
+
+    const countdown = document.getElementById('resend-countdown');
+    const resendButton = document.getElementById('resend-otp');
+    const countdownValue = document.getElementById('countdown-value');
+    if (countdown && resendButton && countdownValue) {
+      let remaining = Number(countdown.dataset.seconds);
+      const timer = window.setInterval(function () {
+        remaining -= 1;
+        if (remaining <= 0) {
+          window.clearInterval(timer);
+          resendButton.disabled = false;
+          countdown.textContent = '';
+        } else {
+          countdownValue.textContent = String(remaining);
+        }
+      }, 1000);
+    }
+  })();
+</script>
+{% endblock %}
