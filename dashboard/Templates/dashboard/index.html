@@ -1,0 +1,42 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_heading %}Dashboard Overview{% endblock %}
+
+{% block content %}
+
+<div class="stats-container">
+
+    <div class="stat-card">
+        <h3>Total Books</h3>
+        <h1>{{ total_books|default:0 }}</h1>
+        <p>Available Books</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Users</h3>
+        <h1>{{ total_users|default:0 }}</h1>
+        <p>Registered Users</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Orders</h3>
+        <h1>{{ total_orders|default:0 }}</h1>
+        <p>Customer Orders</p>
+    </div>
+
+    <div class="stat-card">
+        <h3>Total Sales</h3>
+        <h1>৳{{ total_sales|default:0 }}</h1>
+        <p>Total Revenue</p>
+    </div>
+
+</div>
+
+<div class="content-card">
+    <h3>Welcome to Online Bookstore</h3>
+    <p>Manage your books, users, orders and sales from one place.</p>
+</div>
+
+{% endblock %}
