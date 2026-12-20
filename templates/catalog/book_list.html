@@ -1,0 +1,65 @@
+﻿{% extends "Base/base.html" %}
+{% load static %}
+
+{% block title %}All Books | BookNest{% endblock %}
+
+{% block content %}
+<section class="container-page py-12">
+
+    <div class="text-center mb-10">
+        <h1 class="text-4xl font-bold text-brand-800">Explore Our Books</h1>
+        <p class="mt-3 text-slate-500">Find your next favorite book.</p>
+    </div>
+
+
+    <form method="GET" class="max-w-2xl mx-auto mb-12 flex flex-col sm:flex-row gap-3">
+
+        <input type="text" name="q" value="{{ query }}" placeholder="Search by title, author or ISBN..." class="input">
+
+        <select name="category" class="input">
+            <option value="">All Categories</option>
+
+            {% for category in categories %}
+<option value="{{ category.id }}"
+    {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>
+    {{ category.name }}
+</option>
+{% endfor %}
+        </select>
+
+        <button type="submit" class="btn-primary">
+            Search
+        </button>
+
+    </form>
+
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        {% for book in books %}
+        <div class="card p-4">
+
+            <div class="h-64 bg-cream-100 rounded-lg flex items-center justify-center">
+                {% if book.cover_image %}
+                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="h-full w-full object-contain">
+                {% else %}
+                <span class="text-6xl">📚</span>
+                {% endif %}
+            </div>
+
+            <h2 class="font-bold text-lg mt-4">{{ book.title }}</h2>
+            <p class="text-sm text-slate-500">{{ book.author.name }}</p>
+            <p class="text-brand-700 font-bold mt-3">৳ {{ book.price }}</p>
+
+            <p class="text-sm mt-2">Stock: {{ book.stock }}</p>
+
+        </div>
+        {% empty %}
+        <p class="col-span-full text-center text-slate-500">
+            No books found.
+        </p>
+        {% endfor %}
+
+    </div>
+</section>
+{% endblock %}

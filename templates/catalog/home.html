@@ -1,0 +1,72 @@
+{% extends "Base/base.html" %}
+{% load static %}
+
+{% block title %}Home | BookNest{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="bg-brand-800 text-white py-20">
+    <div class="container-page text-center">
+        <p class="text-gold-400 font-semibold">WELCOME TO BOOKNEST</p>
+        <h1 class="text-4xl md:text-5xl font-bold mt-4">
+            Discover Your Next Favorite Book
+        </h1>
+        <p class="mt-5 text-brand-100 text-lg">
+            Explore thousands of stories, ideas and knowledge.
+        </p>
+        <a href="/books/" class="inline-block mt-8 bg-gold-400 text-brand-950 px-8 py-3 rounded-lg font-bold">
+            Explore Books
+        </a>
+    </div>
+</section>
+
+<!-- Featured Books -->
+<section class="container-page py-16">
+
+    <div class="text-center mb-10">
+        <h2 class="text-3xl font-bold text-brand-800">
+            Featured Books
+        </h2>
+        <p class="text-slate-500 mt-2">
+            Choose your next great read.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        {% for book in books %}
+        <div class="card p-4">
+
+            <div class="h-56 bg-cream-100 rounded-lg flex items-center justify-center">
+                {% if book.cover_image %}
+                <img src="{{ book.cover_image.url }}" alt="{{ book.title }}" class="h-full w-full object-contain">
+                {% else %}
+                <span class="text-6xl">📚</span>
+                {% endif %}
+            </div>
+
+            <h3 class="font-bold mt-4">{{ book.title }}</h3>
+            <p class="text-sm text-slate-500">{{ book.author.name }}</p>
+            <p class="text-brand-700 font-bold mt-3">
+                ৳ {{ book.price }}
+            </p>
+
+        </div>
+        {% empty %}
+        <p class="col-span-full text-center">
+            No books available yet.
+        </p>
+        {% endfor %}
+
+    </div>
+
+    <div class="text-center mt-10">
+        <a href="/books/" class="btn-primary">
+            View All Books
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}
