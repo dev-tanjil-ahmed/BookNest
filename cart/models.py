@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import models
 from django.conf import settings
 from catalog.models import Book
@@ -18,7 +20,7 @@ class Cart(models.Model):
 
     @property
     def total_price(self):
-        return sum(item.subtotal for item in self.items.all())
+        return sum((item.subtotal for item in self.items.select_related('book')), Decimal('0.00'))
 
     @property
     def total_items(self):
@@ -47,4 +49,4 @@ class CartItem(models.Model):
 
     @property
     def subtotal(self):
-        return self.book.price * self.quantity
+        return self.book.final_price * self.quantity

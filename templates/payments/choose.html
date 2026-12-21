@@ -1,60 +1,30 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Choose Payment Method</title>
-</head>
-<body>
-    <h2>Choose Payment Method</h2>
+{% extends 'Base/base.html' %}
+{% block title %}Choose Payment Method | BookNest{% endblock %}
 
-    <h3>Order Information</h3>
-    <p>Order ID: {{ order.id }}</p>
-    <p>Name: {{ order.full_name }}</p>
-    <p>Email: {{ order.email }}</p>
-    <p>Phone: {{ order.phone }}</p>
-    <p>Total Amount: ৳{{ order.total_amount }}</p>
+{% block content %}
+<section class="container-page py-8 sm:py-10">
+  <div class="mx-auto max-w-xl">
+    <h1 class="font-serif text-3xl font-bold text-brand-900">Choose payment method</h1>
 
-    <hr>
+    <div class="card mt-6 space-y-1 p-5 text-sm text-slate-700">
+      <p><b>Order #{{ order.id }}</b></p>
+      <p>{{ order.full_name }} &middot; {{ order.phone }}</p>
+      <p>{{ order.email }}</p>
+      <p class="pt-2 text-base">Total: <b class="text-brand-800">৳{{ order.total_amount }}</b></p>
+    </div>
 
-    <form method="POST">
-        {% csrf_token %}
-
-        <h3>Select Payment Method</h3>
-
-        <label>
-            <input
-                type="radio"
-                name="method"
-                value="cod"
-                required
-            >
-            Cash on Delivery
-        </label>
-
-        <br><br>
-
-        <label>
-            <input
-                type="radio"
-                name="method"
-                value="shurjopay"
-                required
-            >
-            ShurjoPay
-        </label>
-
-        <br><br>
-
-        <button type="submit">
-            Continue Payment
-        </button>
+    <form method="post" class="card mt-5 space-y-4 p-5">
+      {% csrf_token %}
+      <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 hover:border-brand-600">
+        <input type="radio" name="method" value="cod" required>
+        <span class="font-semibold">Cash on Delivery</span>
+      </label>
+      <label class="flex cursor-pointer items-center gap-3 rounded-lg border border-slate-200 p-3 hover:border-brand-600">
+        <input type="radio" name="method" value="shurjopay" required>
+        <span class="font-semibold">ShurjoPay (online payment)</span>
+      </label>
+      <button type="submit" class="btn-action w-full py-3 text-base">Continue</button>
     </form>
-
-    {% if messages %}
-        {% for message in messages %}
-            <p>{{ message }}</p>
-        {% endfor %}
-    {% endif %}
-</body>
-</html>
+  </div>
+</section>
+{% endblock %}

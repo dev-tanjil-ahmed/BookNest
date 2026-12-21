@@ -2,13 +2,30 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.contrib import messages
+from django.utils.http import url_has_allowed_host_and_scheme
 from catalog.models import Book
 from .models import Cart, CartItem
 
 
 def _get_or_create_user_cart(user):
-    cart, _ = Cart.objects.get_or_create(user=user, is_active=True)
+    # Cart.user is a OneToOneField, so look up by user only. The old
+    # get_or_create(user=..., is_active=True) raised IntegrityError when an
+    # inactive cart already existed for the user.
+    cart, created = Cart.objects.get_or_create(user=user)
+    if not created and not cart.is_active:
+        cart.is_active = True
+        cart.save(update_fields=['is_active'])
     return cart
+
+
+def _safe_back(request, fallback='cart:cart_detail'):
+    """Redirect to the previous page only if it is on this site (no open redirect)."""
+    referer = request.META.get('HTTP_REFERER')
+    if referer and url_has_allowed_host_and_scheme(
+        referer, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        return redirect(referer)
+    return redirect(fallback)
 
 
 @login_required
@@ -35,7 +52,7 @@ def add_to_cart(request, book_id):
 
     if book.stock < 1:
         messages.error(request, f"'{book.title}' is currently out of stock.")
-        return redirect(request.META.get('HTTP_REFERER', 'cart:cart_detail'))
+        return _safe_back(request)
 
     cart_item, created = CartItem.objects.get_or_create(
         cart=cart,
@@ -52,7 +69,7 @@ def add_to_cart(request, book_id):
         )
         if created:
             cart_item.delete()
-        return redirect(request.META.get('HTTP_REFERER', 'cart:cart_detail'))
+        return _safe_back(request)
 
     cart_item.quantity = new_quantity
     cart_item.save()

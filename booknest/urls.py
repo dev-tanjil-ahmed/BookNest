@@ -18,17 +18,18 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic.base import RedirectView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('payments/', include('payments.urls')),
     path('', include('catalog.urls')),
-    path('',RedirectView.as_view(pattern_name='login', permanent=False),),
-    path('', include('payments.urls')),
     path('accounts/', include('accounts.urls')),
     path('cart/', include('cart.urls', namespace='cart')),
+    path('orders/', include('orders.urls', namespace='orders')),
+    path('payments/', include('payments.urls', namespace='payments')),
+    path('dashboard/', include('dashboard.urls', namespace='dashboard')),
 ]
+
 if settings.DEBUG:
+    # Uploaded media (book covers, avatars). Static files are served
+    # automatically by runserver via django.contrib.staticfiles.
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

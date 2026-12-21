@@ -56,7 +56,8 @@
 
               <!-- Unit Price -->
               <td class="px-4 py-4 font-medium text-slate-700">
-                ৳{{ item.book.price }}
+                ৳{{ item.book.final_price }}
+                {% if item.book.has_discount %}<span class="ml-1 text-xs text-slate-400 line-through">৳{{ item.book.price }}</span>{% endif %}
               </td>
 
               <!-- Quantity Controls -->
@@ -109,7 +110,7 @@
       </div>
 
       <div class="border-t border-slate-200/70 bg-cream-50 px-5 py-3.5">
-        <a href="/" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-900">
+        <a href="{% url 'book_list' %}" class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-900">
           &larr; Continue Shopping
         </a>
       </div>
@@ -135,13 +136,12 @@
         <span class="text-xl font-bold text-brand-800">৳{{ cart.total_price }}</span>
       </div>
 
-      <!-- Member 5 (Checkout) URL যুক্ত হলে নিচের href আপডেট করবেন -->
-      <a href="#" class="btn-action mt-6 w-full py-3 text-base shadow-sm">
+      <a href="{% url 'orders:checkout' %}" class="btn-action mt-6 w-full py-3 text-base shadow-sm">
         Proceed to Checkout
       </a>
 
       <p class="mt-3 text-center text-xs text-slate-500">
-        Supports bKash, Nagad, SSLCommerz &amp; Cash on Delivery
+        Supports ShurjoPay online payment &amp; Cash on Delivery
       </p>
     </aside>
   </div>

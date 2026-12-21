@@ -43,7 +43,7 @@ def checkout(request):
                         return redirect('cart:cart_detail')
                     locked_items.append((cart_item, book))
 
-                subtotal = sum((book.price * item.quantity for item, book in locked_items), Decimal('0.00'))
+                subtotal = sum((book.final_price * item.quantity for item, book in locked_items), Decimal('0.00'))
                 delivery_fee = _delivery_fee(subtotal, form.cleaned_data['city'])
                 order = form.save(commit=False)
                 order.user = request.user
@@ -53,13 +53,13 @@ def checkout(request):
                 order.save()
 
                 for cart_item, book in locked_items:
-                    line_total = book.price * cart_item.quantity
+                    line_total = book.final_price * cart_item.quantity
                     OrderItem.objects.create(
                         order=order,
                         book=book,
                         book_title=book.title,
                         book_author=str(book.author),
-                        unit_price=book.price,
+                        unit_price=book.final_price,
                         quantity=cart_item.quantity,
                         line_total=line_total,
                     )
@@ -94,8 +94,8 @@ def checkout(request):
             })
         form = CheckoutForm(initial=initial)
 
-    subtotal = sum((item.book.price * item.quantity for item in cart_items), Decimal('0.00'))
-    cart_lines = [{'item': item, 'line_total': item.book.price * item.quantity} for item in cart_items]
+    subtotal = sum((item.book.final_price * item.quantity for item in cart_items), Decimal('0.00'))
+    cart_lines = [{'item': item, 'line_total': item.book.final_price * item.quantity} for item in cart_items]
     return render(request, 'orders/checkout.html', {
         'form': form,
         'cart_lines': cart_lines,

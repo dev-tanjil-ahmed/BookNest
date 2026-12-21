@@ -1,0 +1,47 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Online Bookstore{% endblock %}</title>
+
+   <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>📚 BookStore</h2>
+
+        <nav>
+            <a href="{% url 'dashboard:index' %}">Dashboard</a>
+            <a href="{% url 'dashboard:books' %}">Books</a>
+            <a href="{% url 'dashboard:users' %}">Users</a>
+            <a href="{% url 'dashboard:orders' %}">Orders</a>
+            <a href="{% url 'dashboard:sales' %}">Sales</a>
+            <a href="{% url 'home' %}">&larr; Back to store</a>
+        </nav>
+    </div>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <h2>{% block page_heading %}Dashboard{% endblock %}</h2>
+            <span>Admin Panel</span>
+        </header>
+
+        {% if messages %}
+        {% for message in messages %}
+        <div class="content-card" role="status">{{ message }}</div>
+        {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+
+    </main>
+
+</body>
+</html>

@@ -62,7 +62,7 @@ def get_auth_token():
     }
 
 
-def start_payment_session(order, payment):
+def start_payment_session(order, payment, client_ip="127.0.0.1"):
     auth_data = get_auth_token()
     customer = get_order_info(order)
 
@@ -82,9 +82,9 @@ def start_payment_session(order, payment):
         "customer_email": customer["email"],
         "customer_phone": customer["phone"],
         "customer_city": customer["city"],
-        "customer_post_code": settings.SHURJOPAY_CUSTOMER_POST_CODE,
+        "customer_post_code": order.postal_code or settings.SHURJOPAY_CUSTOMER_POST_CODE,
         "customer_country": "BD",
-        "client_ip": "127.0.0.1",
+        "client_ip": client_ip,
     }
 
     headers = {
@@ -218,8 +218,12 @@ def complete_payment(payment, verification_data):
         )
 
         order = payment.order
-        order.status = Order.Status.CONFIRMED
-        order.save(update_fields=["status"])
+        # Only confirm orders that are still waiting. A late payment for an
+        # order the customer already cancelled must not bring it back to life
+        # (stock was already restored) - admin has to refund it manually.
+        if order.status == Order.Status.PROCESSING:
+            order.status = Order.Status.CONFIRMED
+            order.save(update_fields=["status", "updated_at"])
 
     elif sp_code == "1001":
         payment.status = Payment.Status.FAILED

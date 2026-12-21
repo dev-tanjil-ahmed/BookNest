@@ -7,8 +7,8 @@
     <div class="container-page flex items-center justify-between gap-4 py-1.5 text-xs">
       <p class="truncate">Free delivery on orders over ৳1,500 &nbsp;|&nbsp; Inside Dhaka ৳60, outside Dhaka ৳120</p>
       <div class="hidden items-center gap-4 sm:flex">
-        <a href="tel:+8801700000000" class="hover:text-white">Hotline: +880 1700-000000</a>
-        <a href="/track-order/" class="hover:text-white">Track order</a>
+        <a href="tel:+8801700000000" class="hover:text-white">Hotline: +880 1701-975953</a>
+        {% if user.is_authenticated %}<a href="{% url 'orders:my_orders' %}" class="hover:text-white">Track order</a>{% endif %}
       </div>
     </div>
   </div>
@@ -41,14 +41,14 @@
       <!-- Actions -->
       <nav class="ml-auto flex items-center gap-1 sm:gap-2" aria-label="Account">
         {% if user.is_authenticated %}
-          <a href="/accounts/orders/" class="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-white/10 sm:inline-flex">
+          <a href="{% url 'orders:my_orders' %}" class="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium hover:bg-white/10 sm:inline-flex">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7.5 12 3 4 7.5m16 0v9L12 21m8-13.5L12 12m0 9-8-4.5v-9m8 4.5v9M4 7.5 12 12"/></svg>
             My Orders
           </a>
         {% endif %}
 
         <!-- Cart -->
-        <a href="/cart/" class="relative rounded-lg p-2 hover:bg-white/10" aria-label="Cart, {{ cart_count|default:0 }} items">
+        <a href="{% url 'cart:cart_detail' %}" class="relative rounded-lg p-2 hover:bg-white/10" aria-label="Cart, {{ cart_count|default:0 }} items">
           <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.76L20 8H6"/><circle cx="9.5" cy="20" r="1.2"/><circle cx="17" cy="20" r="1.2"/></svg>
           {% if cart_count %}
             <span class="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-gold-500 px-1 text-[11px] font-bold text-brand-950">{{ cart_count }}</span>
@@ -72,21 +72,20 @@
                 <p class="truncate font-semibold text-slate-900">{{ user.get_full_name|default:user.username }}</p>
                 <p class="truncate text-xs text-slate-500">{{ user.email }}</p>
               </div>
-              <a href="/accounts/dashboard/" class="block px-4 py-2 hover:bg-brand-50" role="menuitem">Dashboard overview</a>
-              <a href="/accounts/orders/" class="block px-4 py-2 hover:bg-brand-50" role="menuitem">My orders</a>
-              <a href="/accounts/profile/" class="block px-4 py-2 hover:bg-brand-50" role="menuitem">Profile & address</a>
-              <a href="/accounts/wishlist/" class="block px-4 py-2 hover:bg-brand-50" role="menuitem">Wishlist</a>
+              <a href="{% url 'orders:my_orders' %}" class="block px-4 py-2 hover:bg-brand-50" role="menuitem">My orders</a>
+              <a href="{% url 'profile' %}" class="block px-4 py-2 hover:bg-brand-50" role="menuitem">Profile & address</a>
               {% if user.is_staff %}
+                <a href="{% url 'dashboard:index' %}" class="block px-4 py-2 hover:bg-brand-50" role="menuitem">Dashboard</a>
                 <a href="/admin/" class="block px-4 py-2 hover:bg-brand-50" role="menuitem">Admin panel</a>
               {% endif %}
-              <form action="/accounts/logout/" method="post" class="border-t border-slate-100">
+              <form action="{% url 'logout' %}" method="post" class="border-t border-slate-100">
                 {% csrf_token %}
                 <button type="submit" class="block w-full px-4 py-2 text-left text-red-600 hover:bg-red-50" role="menuitem">Log out</button>
               </form>
             </div>
           </div>
         {% else %}
-          <a href="/accounts/login/?next={{ path }}" class="ml-1 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-400">
+          <a href="{% url 'login' %}?next={{ path }}" class="ml-1 rounded-lg bg-brand-500 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-400">
             Sign In / Register
           </a>
         {% endif %}
@@ -106,12 +105,6 @@
     <nav class="container-page flex items-center gap-1 text-sm font-medium text-brand-100" aria-label="Primary">
       <a href="/" class="relative px-3 py-2.5 hover:text-white {% if path == '/' %}text-white after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-gold-400{% endif %}">Home</a>
       <a href="/books/" class="relative px-3 py-2.5 hover:text-white {% if path == '/books/' %}text-white after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-gold-400{% endif %}">All Books</a>
-      <a href="/categories/" class="relative px-3 py-2.5 hover:text-white {% if '/categories' in path %}text-white after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-gold-400{% endif %}">Categories</a>
-      <a href="/bestsellers/" class="relative px-3 py-2.5 hover:text-white {% if '/bestsellers' in path %}text-white after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-gold-400{% endif %}">Bestsellers</a>
-      <a href="/new-arrivals/" class="relative px-3 py-2.5 hover:text-white {% if '/new-arrivals' in path %}text-white after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-gold-400{% endif %}">New Arrivals</a>
-      <a href="/authors/" class="relative px-3 py-2.5 hover:text-white {% if '/authors' in path %}text-white after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-gold-400{% endif %}">Authors</a>
-      <a href="/special-offers/" class="relative px-3 py-2.5 text-gold-300 hover:text-gold-400 {% if '/special-offers' in path %}after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-gold-400{% endif %}">Special Offers</a>
-      <a href="/contact/" class="relative ml-auto px-3 py-2.5 hover:text-white {% if '/contact' in path %}text-white{% endif %}">Contact</a>
     </nav>
   </div>
 </header>
@@ -128,21 +121,15 @@
   <nav class="flex-1 overflow-y-auto px-2 py-3 text-sm font-medium text-slate-700">
     <a href="/" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">Home</a>
     <a href="/books/" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">All Books</a>
-    <a href="/categories/" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">Categories</a>
-    <a href="/bestsellers/" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">Bestsellers</a>
-    <a href="/new-arrivals/" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">New Arrivals</a>
-    <a href="/authors/" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">Authors</a>
-    <a href="/special-offers/" class="block rounded-lg px-3 py-2.5 text-action-600 hover:bg-orange-50">Special Offers</a>
-    <a href="/contact/" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">Contact</a>
     <hr class="my-3 border-slate-100">
     {% if user.is_authenticated %}
-      <a href="/accounts/orders/" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">My Orders</a>
-      <a href="/accounts/profile/" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">Profile & Address</a>
-      <form action="/accounts/logout/" method="post">{% csrf_token %}
+      <a href="{% url 'orders:my_orders' %}" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">My Orders</a>
+      <a href="{% url 'profile' %}" class="block rounded-lg px-3 py-2.5 hover:bg-brand-50">Profile & Address</a>
+      <form action="{% url 'logout' %}" method="post">{% csrf_token %}
         <button type="submit" class="block w-full rounded-lg px-3 py-2.5 text-left text-red-600 hover:bg-red-50">Log out</button>
       </form>
     {% else %}
-      <a href="/accounts/login/" class="mx-1 mt-1 block rounded-lg bg-brand-700 px-3 py-2.5 text-center font-semibold text-white">Sign In / Register</a>
+      <a href="{% url 'login' %}" class="mx-1 mt-1 block rounded-lg bg-brand-700 px-3 py-2.5 text-center font-semibold text-white">Sign In / Register</a>
     {% endif %}
   </nav>
 </aside>

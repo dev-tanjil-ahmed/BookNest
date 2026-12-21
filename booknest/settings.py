@@ -21,12 +21,16 @@ load_dotenv(BASE_DIR / ".env")
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.getenv("SECRET_KEY", "your-default-secret-key")
+SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-insecure-key-change-me")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv("DEBUG", "True").strip().lower() in ("true", "1", "yes")
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    host.strip()
+    for host in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",")
+    if host.strip()
+]
 
 
 # Application definition
@@ -41,9 +45,11 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'accounts.apps.AccountsConfig',
-    'payments',
     'catalog',
     'cart',
+    'orders',
+    'payments',
+    'dashboard',
 ]
 
 MIDDLEWARE = [
@@ -68,6 +74,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'cart.context_processors.cart_count',
             ],
         },
     },
@@ -145,6 +152,8 @@ DEFAULT_FROM_EMAIL = (
     or 'webmaster@localhost'
 )
 
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
 # Custom User Model
 AUTH_USER_MODEL = 'accounts.User'
 
@@ -161,3 +170,10 @@ SHURJOPAY_PREFIX = os.getenv("SHURJOPAY_PREFIX", default="NOK")
 SHURJOPAY_CUSTOMER_POST_CODE = os.getenv("SHURJOPAY_CUSTOMER_POST_CODE",default="1000")
 SHURJOPAY_RETURN_URL = os.getenv("SHURJOPAY_RETURN_URL")
 SHURJOPAY_CANCEL_URL = os.getenv("SHURJOPAY_CANCEL_URL")
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {'accounts': {'handlers': ['console'], 'level': 'INFO'}},
+}

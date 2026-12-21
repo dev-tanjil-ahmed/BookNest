@@ -1,3 +1,4 @@
+import logging
 import secrets
 import smtplib
 from datetime import timedelta
@@ -28,6 +29,7 @@ from .models import PasswordResetOTP, Profile
 
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 OTP_SESSION_KEY = 'password_reset_otp'
 VERIFIED_SESSION_KEY = 'password_reset_verified'
 SUCCESS_SESSION_KEY = 'password_reset_success'
@@ -186,6 +188,8 @@ def _send_email_otp(user, code, purpose):
             fail_silently=False,
         )
     except (smtplib.SMTPException, OSError):
+        # Real cause (auth error, SSL error, timeout...) shows in the terminal.
+        logger.exception('Failed to send OTP email via Gmail SMTP')
         raise ImproperlyConfigured(
             'Unable to send the verification email through Gmail SMTP.'
         ) from None
@@ -266,6 +270,7 @@ def verify_otp(request, purpose=OTP_PURPOSE_PASSWORD_RESET):
     if request.method == 'POST':
         form = OTPVerificationForm({})
         form.is_valid()
+        form.errors.clear()  # drop the auto 'Enter all six digits' noise
         if not state:
             form.add_error(None, 'This code has expired. Request a new code.')
         else:

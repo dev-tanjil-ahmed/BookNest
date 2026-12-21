@@ -32,7 +32,11 @@
             </p>
 
             <p class="text-2xl font-bold text-brand-700 mt-6">
-                ৳ {{ book.price }}
+                ৳ {{ book.final_price }}
+                {% if book.has_discount %}
+                <span class="ml-2 text-base font-normal text-slate-400 line-through">৳ {{ book.price }}</span>
+                <span class="badge ml-1 bg-amber-100 text-amber-800">-{{ book.discount|floatformat:"-2" }}%</span>
+                {% endif %}
             </p>
 
             <p class="mt-6 text-slate-600">
@@ -43,8 +47,18 @@
                 Stock: {{ book.stock }}
             </p>
 
+            {% if book.stock > 0 %}
+            <form method="post" action="{% url 'cart:add_to_cart' book.id %}" class="mt-6 flex items-center gap-3">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="1" min="1" max="{{ book.stock }}" class="input w-24">
+                <button type="submit" class="btn-action">Add to Cart</button>
+            </form>
+            {% else %}
+            <p class="mt-6 font-semibold text-red-600">Out of stock</p>
+            {% endif %}
+
             <a href="{% url 'book_list' %}"
-               class="btn-primary mt-6">
+               class="btn-outline mt-4">
                 Back to Books
             </a>
         </div>

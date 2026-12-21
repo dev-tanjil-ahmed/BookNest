@@ -1,0 +1,36 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Order #{{ order.pk }}{% endblock %}
+{% block page_heading %}Order #{{ order.pk }}{% endblock %}
+
+{% block content %}
+<div class="content-card">
+    <p><strong>Customer:</strong> {{ order.full_name }} ({{ order.user.username }})</p>
+    <p><strong>Email:</strong> {{ order.email }}</p>
+    <p><strong>Phone:</strong> {{ order.phone }}</p>
+    <p><strong>Address:</strong> {{ order.address }}, {{ order.city }} {{ order.postal_code }}</p>
+    <p><strong>Payment:</strong> {{ order.payment_status }}</p>
+    <p><strong>Subtotal:</strong> ৳{{ order.subtotal }} &nbsp; <strong>Delivery:</strong> ৳{{ order.delivery_fee }}
+       &nbsp; <strong>Total:</strong> ৳{{ order.total_amount }}</p>
+    <p><strong>Status:</strong> {{ order.get_status_display }}</p>
+
+    <h3>Items</h3>
+    <ul>
+        {% for item in order.items.all %}
+        <li>{{ item.quantity }} &times; {{ item.book_title }} &mdash; ৳{{ item.line_total }}</li>
+        {% endfor %}
+    </ul>
+
+    {% if order.status != 'cancelled' %}
+    <form method="post" action="{% url 'dashboard:update_order_status' order.pk %}">
+        {% csrf_token %}
+        <select name="status">
+            {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-primary">Update Status</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

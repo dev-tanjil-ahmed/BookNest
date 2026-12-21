@@ -1,14 +1,16 @@
-
-from django.contrib import admin
 from django.urls import path
-from django.shortcuts import render
+
+from . import views
+
+app_name = 'dashboard'
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-
-    path('', lambda request: render(request, 'index.html'), name='index'),
-    path('books/', lambda request: render(request, 'books.html'), name='books'),
-    path('users/', lambda request: render(request, 'users.html'), name='users'),
-    path('orders/', lambda request: render(request, 'orders.html'), name='orders'),
-    path('sales/', lambda request: render(request, 'sales.html'), name='sales'),
+    path('', views.dashboard_home, name='index'),
+    path('books/', views.book_list, name='books'),
+    path('books/<int:pk>/delete/', views.delete_book, name='delete_book'),
+    path('users/', views.user_list, name='users'),
+    path('orders/', views.order_list, name='orders'),
+    path('orders/<int:pk>/', views.order_detail, name='order_detail'),
+    path('orders/<int:pk>/status/', views.update_order_status, name='update_order_status'),
+    path('sales/', views.sales, name='sales'),
 ]

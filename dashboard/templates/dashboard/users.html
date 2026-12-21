@@ -1,0 +1,46 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Users{% endblock %}
+{% block page_heading %}Manage Users{% endblock %}
+
+{% block content %}
+
+<div class="content-card">
+
+    <h3>Registered Users</h3>
+
+    <input type="text" class="search-box"
+           placeholder="Search users...">
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Joined Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.date_joined|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4">No users found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}

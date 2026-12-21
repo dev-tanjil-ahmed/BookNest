@@ -1,0 +1,60 @@
+
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Books{% endblock %}
+{% block page_heading %}Manage Books{% endblock %}
+
+{% block content %}
+
+<div class="content-card">
+
+    <div class="section-header">
+        <h3>All Books</h3>
+        <a href="{% url 'admin:catalog_book_add' %}" class="btn btn-primary">+ Add Book</a>
+    </div>
+
+    <input type="text" class="search-box"
+           placeholder="Search books...">
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Book Name</th>
+                    <th>Author</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for book in books %}
+                <tr>
+                    <td>{{ book.id }}</td>
+                    <td>{{ book.title }}</td>
+                    <td>{{ book.author.name }}</td>
+                    <td>৳{{ book.price }}</td>
+                    <td>{{ book.stock }}</td>
+                    <td>
+                        <a href="{% url 'admin:catalog_book_change' book.id %}" class="btn btn-edit">Edit</a>
+                        <form method="post" action="{% url 'dashboard:delete_book' book.id %}" style="display:inline"
+                              onsubmit="return confirm('Delete this book?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-delete">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6">No books available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+{% endblock %}
